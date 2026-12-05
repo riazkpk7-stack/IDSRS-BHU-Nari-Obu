@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDSRS BHU Nari Obu</title>
+<style>
+:root{--navy:#123b5d;--teal:#087e8b;--bg:#eef4f8;--ink:#1d2d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#123b5d,#087e8b);color:white;padding:24px 18px;text-align:center}
+header .logo{width:58px;height:58px;border-radius:16px;background:#fff;color:#087e8b;display:grid;place-items:center;font-size:27px;font-weight:900;margin:0 auto 10px}
+header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.9}
+main{max-width:760px;margin:18px auto;padding:0 12px 30px}
+.panel{background:white;border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #123b5d10}
+h2{font-size:17px;margin:0 0 13px;color:var(--navy)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{font-size:12px;font-weight:700;color:#526477;display:block;margin-bottom:5px}
+input{width:100%;padding:11px;border:1px solid #d4e0e8;border-radius:9px;font:inherit;background:#fbfdff}
+.disease{display:grid;grid-template-columns:1fr 100px;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #edf1f5}
+.disease:last-child{border:0}.disease label{font-size:14px;color:#24394d;margin:0}
+.disease input{text-align:center;font-weight:700;padding:9px}
+.total{display:flex;justify-content:space-between;align-items:center;background:#e7f5f5;border-radius:12px;padding:15px;color:#075d67;font-weight:800}
+.total strong{font-size:28px}
+.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{border:0;border-radius:10px;padding:13px;font:700 14px system-ui;cursor:pointer}
+.primary{background:#087e8b;color:white}.secondary{background:#e4edf4;color:#123b5d}.green{background:#16834a;color:white}.dark{background:#123b5d;color:white}
+.preview{white-space:pre-wrap;background:#f7fafc;border:1px solid #dce7ef;border-radius:10px;padding:14px;font-size:14px;line-height:1.55}
+.note{font-size:12px;color:#718096;text-align:center;margin-top:14px}
+@media(max-width:430px){.fields{grid-template-columns:1fr 1fr}header h1{font-size:21px}.buttons{grid-template-columns:1fr}}
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#123b5d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<header><div class="logo">IDS</div><h1>IDSRS BHU Nari Obu</h1><p>Weekly Disease Surveillance Report Generator</p></header>
+<main>
+<section class="panel"><h2>Report Information</h2>
+<div class="fields">
+<div><label>Health Facility</label><input id="facility" value="BHU Nari Obu"></div>
+<div><label>Year</label><input id="year" type="number" value="2026"></div>
+<div><label>Week No.</label><input id="week" type="number" value="48"></div>
+<div><label>Reporting Period — From</label><input id="from" type="date" value="2026-11-23"></div>
+<div><label>Reporting Period — To</label><input id="to" type="date" value="2026-11-28"></div>
+</div></section>
+<section class="panel"><h2>Disease Surveillance Summary</h2><div id="diseases"></div>
+<div class="total"><span>Total Reported Cases</span><strong id="total">287</strong></div>
+</section>
+<section class="panel"><h2>Report Preview</h2><div class="preview" id="preview"></div></section>
+<section class="panel"><h2>Share / Export</h2><div class="buttons">
+<button class="primary" onclick="shareWhatsApp()">Share on WhatsApp</button>
+<button class="green" onclick="shareNative()">Share Report</button>
+<button class="secondary" onclick="copyReport()">Copy Report Text</button>
+<button class="dark" onclick="window.print()">Print / Save PDF</button>
+</div><p class="note">Works in your browser, including offline. Use Share Report to share through compatible apps.</p></section>
+</main>
+<script>
+const items=[["ARI",122],["Diarrhea",12],["Dysentery",0],["Scabies",0],["Malaria",2],["UTI",10],["Diabetes Mellitus",2],["Hypertension (HTN)",6],["Worm Infestation",0],["Toothache",4],["Epilepsy",0],["Burn",1],["OtitisMedia",1],["Others",127]];
+const host=document.getElementById("diseases");
+items.forEach((it,i)=>{const row=document.createElement("div");row.className="disease";row.innerHTML='<label for="d'+i+'">'+it[0]+'</label><input id="d'+i+'" type="number" min="0" step="1" value="'+it[1]+'">';host.appendChild(row);row.querySelector("input").addEventListener("input",update)});
+function fmtDate(v){if(!v)return "—";let [y,m,d]=v.split("-");return d+"/"+m+"/"+y}
+function report(){let sum=items.reduce((s,it,i)=>s+Math.max(0,parseInt(document.getElementById("d"+i).value)||0),0);
+return "📊 Weekly IDSRS Report\n🏥 "+document.getElementById("facility").value+"\n📅 Reporting Period: "+fmtDate(document.getElementById("from").value)+" – "+fmtDate(document.getElementById("to").value)+"\n🗓️ Year: "+document.getElementById("year").value+" | Week No: "+document.getElementById("week").value+"\n\nDisease Surveillance Summary\n"+items.map((it,i)=>"• "+it[0]+": "+(Math.max(0,parseInt(document.getElementById("d"+i).value)||0))).join("\n")+"\n\n📌 Total Reported Cases: "+sum}
+function update(){let r=report();document.getElementById("preview").textContent=r;document.getElementById("total").textContent=r.match(/Total Reported Cases: (\d+)/)[1]}
+function copyReport(){navigator.clipboard.writeText(report()).then(()=>alert("Report copied. Paste it in WhatsApp or another app.")).catch(()=>prompt("Copy this report:",report()))}
+function shareWhatsApp(){window.open("https://wa.me/?text="+encodeURIComponent(report()),"_blank")}
+async function shareNative(){if(navigator.share){try{await navigator.share({title:"IDSRS BHU Nari Obu",text:report()})}catch(e){}}else copyReport()}
+["facility","year","week","from","to"].forEach(id=>document.getElementById(id).addEventListener("input",update));update();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body></html>
